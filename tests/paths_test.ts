@@ -1,7 +1,7 @@
 // Tests for lib/paths.ts. Run from the repo root:
 //   quarto run tests/paths_test.ts
 import { check, finish, same } from "./check.ts";
-import { languageOf, twinPaths } from "../_extensions/rosetta/lib/paths.ts";
+import { languageOf, storePath, twinPaths } from "../_extensions/rosetta/lib/paths.ts";
 
 const langs = ["da", "en", "kl"];
 
@@ -17,5 +17,7 @@ check("any language can be the source, and subfolders are kept",
   same(twinPaths("en/sub/x.qmd", langs), ["da/sub/x.qmd", "kl/sub/x.qmd"]));
 check("a page outside the language folders has no twins",
   same(twinPaths("about.qmd", langs), []));
+check("a page and its twins share one store",
+  storePath("da/sub/x.qmd", langs) === "_translations/sub/x.yml");
 
 finish();

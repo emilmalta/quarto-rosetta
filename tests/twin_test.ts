@@ -3,13 +3,18 @@
 import { check, finish } from "./check.ts";
 import { isTwin, makeTwin } from "../_extensions/rosetta/lib/twin.ts";
 
-const page = "---\ntitle: Hej\n---\n\nHej verden.\n";
+const page = "---\ntitle: Hej\n---\n\n## Om os {#om}\n\nHej verden.\n";
+const english = new Map([["Hej", "Hello"], ["Om os", "About us"]]);
+const twin = makeTwin(page, "da/index.qmd", "_translations/index.yml", "en",
+  (source) => english.get(source) ?? "");
 
 check("a source page is not a twin", !isTwin(page));
-check("its twin is a twin", isTwin(makeTwin(page, "da/index.qmd")));
-check("the twin keeps the page text",
-  makeTwin(page, "da/index.qmd").endsWith("title: Hej\n---\n\nHej verden.\n"));
+check("its twin is a twin", isTwin(twin));
+check("the twin has the translated title", twin.includes("title: Hello"));
+check("the twin says its language", twin.includes("lang: en"));
+check("a translated heading keeps its # and {#id}", twin.includes("## About us {#om}"));
+check("an untranslated string stays in the source language", twin.includes("Hej verden."));
 check("a page without frontmatter gets one for the marker",
-  isTwin(makeTwin("Hej verden.\n", "da/index.qmd")));
+  isTwin(makeTwin("Hej verden.\n", "da/index.qmd", "_translations/index.yml", "en", () => "")));
 
 finish();
