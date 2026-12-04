@@ -1,5 +1,18 @@
 ---
 title: Forside
+description: En lille side på tre sprog.
 ---
 
 Hej verden.
+
+## Sådan virker det {#saadan}
+
+Siden er skrevet på dansk. Rosetta laver
+den samme side på engelsk og grønlandsk.
+
+- Teksten ligger i `_translations/index.yml`.
+- En tom oversættelse viser den danske tekst.
+
+```r
+x <- 1  # kode bliver ikke oversat
+```

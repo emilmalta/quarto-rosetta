@@ -27,7 +27,9 @@ export function readIfExists(path: string): string | undefined {
 // a "new" file after every render and render again forever. True if it wrote.
 export function writeIfChanged(path: string, text: string): boolean {
   if (readIfExists(path) === text) return false;
-  Deno.mkdirSync(path.slice(0, path.lastIndexOf("/")), { recursive: true });
+  if (path.includes("/")) {
+    Deno.mkdirSync(path.slice(0, path.lastIndexOf("/")), { recursive: true });
+  }
   Deno.writeTextFileSync(path, text);
   return true;
 }
