@@ -6,3 +6,6 @@ website:
 
 filters:
   - rosetta
+
+rosetta: 
+  languages: [da, en, kl]
