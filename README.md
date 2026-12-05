@@ -50,6 +50,27 @@ heading, paragraph and list item:
 Fill in the empty fields and render again. An empty field shows the source
 text, so every page always renders; the render log counts what is missing.
 
+## Language switcher and search
+
+Every page gets the `lang` of its folder and a language switcher in the
+navbar, linking to the same page in the other languages. A language is only
+offered once every string of the page is translated into it, so readers
+never land on a half-translated page.
+
+The switcher is a dropdown by default. For a row of language codes instead:
+
+```yaml
+rosetta:
+  languages: [da, en, kl]
+  switcher: inline
+```
+
+Without a navbar, the links sit at the top of each page.
+
+Site search only finds pages in the reader's current language. Pages that
+are not fully translated yet are left out of search, as they are left out
+of the switcher.
+
 ## Rules
 
 - **Any language can be the source.** A page is a source if you wrote it,
@@ -71,7 +92,6 @@ in the YAML; keep it intact when translating.
 
 ## Roadmap
 
-- 0.3.0: search limited to the current language
 - 0.4.0: absolute hreflang links (from `site-url`), 
 - Later: choosing the front-page language, table and image-caption text
 

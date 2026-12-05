@@ -1,6 +1,7 @@
 -- rosetta: gives each page the language of its folder, and links it to the
--- same page in every language it is fully translated into: a switcher
--- (moved into the navbar by rosetta.js) and hreflang links in the <head>.
+-- same page in every language it is fully translated into: hreflang links in
+-- the <head>, and the data rosetta.js needs for the switcher in the navbar
+-- and for limiting the site search to the page's language.
 
 local STYLES = { dropdown = true, inline = true }
 
@@ -76,22 +77,30 @@ function Pandoc(doc)
         '<link rel="alternate" hreflang="%s" href="%s">', other, href))
     end
     if other == lang or contains(available, other) then
-      local current = other == lang and ' aria-current="page"' or ""
-      table.insert(links, string.format('<a href="%s" hreflang="%s" lang="%s"%s>%s</a>',
-        href, other, other, current, other:upper()))
+      table.insert(links, { lang = other, href = href })
     end
   end
-  if #links < 2 then return doc end -- nothing to switch to
+  if #alternates > 1 then
+    quarto.doc.include_text("in-header", table.concat(alternates, "\n"))
+  end
 
+  -- rosetta.js builds the switcher from this and limits search to `lang`.
+  -- It is data in a <script>, which Quarto's search index skips, so the
+  -- language names never turn up as search text. Every language page gets
+  -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.2.0",
+    version = "0.3.0",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })
-  quarto.doc.include_text("in-header", table.concat(alternates, "\n"))
-  doc.blocks:insert(1, pandoc.RawBlock("html", string.format(
-    '<nav class="rosetta-switcher" data-style="%s" aria-label="Language">%s</nav>',
-    switcher_style(doc.meta), table.concat(links, " "))))
+  local data = pandoc.json.encode({
+    current = lang,
+    languages = languages,
+    style = switcher_style(doc.meta),
+    links = links,
+  })
+  doc.blocks:insert(1, pandoc.RawBlock("html",
+    '<script type="application/json" id="rosetta-data">' .. data .. '</script>'))
   return doc
 end

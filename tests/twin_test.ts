@@ -16,5 +16,9 @@ check("a translated heading keeps its # and {#id}", twin.includes("## About us {
 check("an untranslated string stays in the source language", twin.includes("Hej verden."));
 check("a page without frontmatter gets one for the marker",
   isTwin(makeTwin("Hej verden.\n", "da/index.qmd", "_translations/index.yml", "en", () => "")));
+check("a complete twin is searchable", !twin.includes("search: false"));
+check("an incomplete twin is left out of search",
+  makeTwin(page, "da/index.qmd", "_translations/index.yml", "en", () => "", false)
+    .includes("search: false"));
 
 finish();
