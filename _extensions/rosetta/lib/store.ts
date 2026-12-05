@@ -53,3 +53,10 @@ export function syncStore(
   const yaml = all.length > 0 ? stringify(all, { lineWidth: -1 }) : "[]\n";
   return { entries, text: HEADER + yaml };
 }
+
+// The target languages in which every string of a page is translated.
+export function completeLanguages(entries: Entry[], targets: string[]): string[] {
+  return targets.filter((lang) =>
+    entries.every((entry) => translated(entry, lang).trim() !== "")
+  );
+}

@@ -4,12 +4,14 @@
 //   - its text goes into _translations/about.yml, for translators to fill in
 //   - a twin is written to every other language folder (en/about.qmd ...),
 //     with the translations swapped in where there are any
+//   - .quarto/rosetta.json records which languages each page is fully
+//     translated into, for the language switcher in rosetta.lua
 import { parse } from "stdlib/yaml";
 import { readLanguages } from "./lib/config.ts";
 import { pageStrings } from "./lib/extract.ts";
 import { listQmds, readIfExists, writeIfChanged } from "./lib/files.ts";
-import { languageOf, storePath, twinPaths } from "./lib/paths.ts";
-import { syncStore } from "./lib/store.ts";
+import { languageOf, pageKey, storePath, twinPaths } from "./lib/paths.ts";
+import { completeLanguages, syncStore } from "./lib/store.ts";
 import { isTwin, makeTwin } from "./lib/twin.ts";
 
 Deno.chdir(Deno.env.get("QUARTO_PROJECT_DIR") ?? Deno.cwd());
@@ -23,10 +25,12 @@ if (languages.length === 0) {
 let written = 0;
 const notices: string[] = [];
 const problems: string[] = [];
+const complete: Record<string, string[]> = {}; // "sub/about" -> ["da", "en"]
 
 for (const path of listQmds()) {
   const text = Deno.readTextFileSync(path);
-  if (isTwin(text) || languageOf(path, languages) === undefined) continue;
+  const sourceLang = languageOf(path, languages);
+  if (isTwin(text) || sourceLang === undefined) continue;
 
   // A hand-written file where a twin should go: touch nothing for this page
   const twins = twinPaths(path, languages);
@@ -51,6 +55,9 @@ for (const path of listQmds()) {
     continue;
   }
 
+  const done = [sourceLang, ...completeLanguages(entries, targets)];
+  complete[pageKey(path, languages)] = languages.filter((lang) => done.includes(lang));
+
   twins.forEach((twin, i) => {
     const lang = targets[i];
     const translations = new Map(entries.map((entry) => [entry.source, String(entry[lang])]));
@@ -60,6 +67,8 @@ for (const path of listQmds()) {
     if (writeIfChanged(twin, twinText)) written++;
   });
 }
+
+writeIfChanged(".quarto/rosetta.json", JSON.stringify(complete, null, 2) + "\n");
 
 // The site's front page sends visitors to the first language
 const home = "index.qmd";
