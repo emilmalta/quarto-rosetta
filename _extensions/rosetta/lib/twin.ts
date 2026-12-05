@@ -11,18 +11,21 @@ export function isTwin(text: string): boolean {
 
 // The twin of a source page in `lang`. `translate` gives the translation of
 // a string, or "" when there is none yet: the source text then stays, so a
-// twin always renders.
+// twin always renders. A twin that is not `complete` is left out of the
+// site search, the way the switcher leaves it out.
 export function makeTwin(
   text: string,
   sourcePath: string,
   storePath: string,
   lang: string,
   translate: (source: string) => string,
+  complete = true,
 ): string {
   const { meta, body } = splitPage(text);
   const tidy = (source: string) => translate(source).replace(/\s+/g, " ").trim();
 
-  const twinMeta = { ...meta, lang };
+  const twinMeta: Record<string, unknown> = { ...meta, lang };
+  if (!complete) twinMeta.search = false;
   for (const field of FIELDS) {
     const value = meta[field];
     if (typeof value === "string" && tidy(value)) twinMeta[field] = tidy(value);

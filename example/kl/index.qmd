@@ -3,6 +3,7 @@
 title: Forside
 description: En lille side på tre sprog.
 lang: kl
+search: false
 ---
 
 Hej verden.

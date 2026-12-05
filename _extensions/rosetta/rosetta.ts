@@ -5,7 +5,8 @@
 //   - a twin is written to every other language folder (en/about.qmd ...),
 //     with the translations swapped in where there are any
 //   - .quarto/rosetta.json records which languages each page is fully
-//     translated into, for the language switcher in rosetta.lua
+//     translated into, for the language switcher in rosetta.lua; twins that
+//     are not are left out of the site search
 import { parse } from "stdlib/yaml";
 import { readLanguages } from "./lib/config.ts";
 import { pageStrings } from "./lib/extract.ts";
@@ -63,7 +64,8 @@ for (const path of listQmds()) {
     const translations = new Map(entries.map((entry) => [entry.source, String(entry[lang])]));
     const missing = entries.filter((entry) => String(entry[lang]).trim() === "").length;
     if (missing > 0) notices.push(`${twin}: ${missing} of ${entries.length} strings not translated yet`);
-    const twinText = makeTwin(text, path, store, lang, (source) => translations.get(source) ?? "");
+    const twinText = makeTwin(text, path, store, lang,
+      (source) => translations.get(source) ?? "", missing === 0);
     if (writeIfChanged(twin, twinText)) written++;
   });
 }
