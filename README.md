@@ -71,7 +71,6 @@ in the YAML; keep it intact when translating.
 
 ## Roadmap
 
-- 0.2.0: language switcher in the navbar, with styling
 - 0.3.0: search limited to the current language
 - 0.4.0: absolute hreflang links (from `site-url`), 
 - Later: choosing the front-page language, table and image-caption text
