@@ -3,9 +3,15 @@ project:
 
 website:
   title: "Rosetta demo"
+  navbar:
+    search: true
+    right:
+      - icon: github
+        href: https://github.com/emilmalta/quarto-rosetta
 
 filters:
   - rosetta
 
-rosetta: 
+rosetta:
   languages: [da, en, kl]
+  switcher: dropdown # or inline

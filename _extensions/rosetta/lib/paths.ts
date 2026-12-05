@@ -17,10 +17,16 @@ export function twinPaths(path: string, languages: string[]): string[] {
   return languages.filter((l) => l !== lang).map((l) => `${l}/${rest}`);
 }
 
+// The name a page and its twins share: its path inside the language folder,
+// without .qmd. "da/sub/about.qmd" -> "sub/about"
+export function pageKey(path: string, languages: string[]): string {
+  const lang = languageOf(path, languages) ?? "";
+  const rest = lang ? path.slice(lang.length + 1) : path;
+  return rest.replace(/\.qmd$/, "");
+}
+
 // Where a page's translations are kept, shared by the page and its twins.
 // "da/sub/about.qmd" -> "_translations/sub/about.yml"
 export function storePath(path: string, languages: string[]): string {
-  const lang = languageOf(path, languages) ?? "";
-  const rest = lang ? path.slice(lang.length + 1) : path;
-  return `_translations/${rest.replace(/\.qmd$/, ".yml")}`;
+  return `_translations/${pageKey(path, languages)}.yml`;
 }

@@ -1,23 +1,23 @@
 # Managed by rosetta. Fill in the empty '' fields.
 # `source` is copied from the page: change the text there, not here.
 - source: Forside
-  en: ''
+  en: Front page
   kl: ''
 - source: En lille side på tre sprog.
-  en: ''
+  en: A small page in three languages.
   kl: ''
 - source: Hej verden.
-  en: ''
+  en: Hello world.
   kl: ''
 - source: Sådan virker det
-  en: ''
+  en: How it works
   kl: ''
 - source: Siden er skrevet på dansk. Rosetta laver den samme side på engelsk og grønlandsk.
-  en: ''
+  en: This page is written in Danish. Rosetta makes the same page in English and Greenlandic.
   kl: ''
 - source: Teksten ligger i `_translations/index.yml`.
-  en: ''
+  en: The text lives in `_translations/index.yml`.
   kl: ''
 - source: En tom oversættelse viser den danske tekst.
-  en: ''
+  en: An empty translation shows the Danish text.
   kl: ''

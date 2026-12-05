@@ -1,6 +1,8 @@
 -- rosetta: gives each page the language of its folder, and links it to the
--- same page in the other languages: a switcher at the top, and hreflang
--- links in the <head> for search engines.
+-- same page in every language it is fully translated into: a switcher
+-- (moved into the navbar by rosetta.js) and hreflang links in the <head>.
+
+local STYLES = { dropdown = true, inline = true }
 
 local function contains(list, value)
   for _, item in ipairs(list) do
@@ -21,6 +23,16 @@ local function site_languages(meta)
   return list
 end
 
+-- `rosetta: switcher:` is dropdown (the default) or inline
+local function switcher_style(meta)
+  if not meta.rosetta.switcher then return "dropdown" end
+  local style = pandoc.utils.stringify(meta.rosetta.switcher)
+  if STYLES[style] then return style end
+  quarto.log.warning("rosetta: switcher must be dropdown or inline, not '" ..
+    style .. "'. Using dropdown.")
+  return "dropdown"
+end
+
 -- The page's path relative to the project, like "da/sub/about.qmd"
 local function project_path()
   local input = quarto.doc.input_file
@@ -29,35 +41,57 @@ local function project_path()
   return (input:sub(#root + 2):gsub("\\", "/"))
 end
 
+-- The languages each page is fully translated into, as rosetta.ts wrote
+-- them: { ["sub/about"] = { "da", "en" } }. nil if the file is missing.
+local function read_complete()
+  local file = io.open(quarto.project.directory .. "/.quarto/rosetta.json", "r")
+  if not file then return nil end
+  local text = file:read("a")
+  file:close()
+  return pandoc.json.decode(text, false)
+end
+
 function Pandoc(doc)
   local languages = site_languages(doc.meta)
   local path = project_path()
   if not languages or not path then return doc end
 
-  local lang, rest = path:match("^([^/]+)/(.+)%.qmd$")
+  local lang, key = path:match("^([^/]+)/(.+)%.qmd$")
   if not lang or not contains(languages, lang) then return doc end
   doc.meta.lang = lang
 
+  -- Without the file (a render that skipped rosetta.ts), offer every language
+  local complete = read_complete()
+  local available = complete and (complete[key] or {}) or languages
+
   -- From da/sub/about.html, the other languages are at ../../en/sub/about.html
-  local _, depth = rest:gsub("/", "")
+  local _, depth = key:gsub("/", "")
   local up = string.rep("../", depth + 1)
 
   local links, alternates = {}, {}
   for _, other in ipairs(languages) do
-    local href = up .. other .. "/" .. rest .. ".html"
-    if other == lang then
-      table.insert(links, '<strong>' .. other:upper() .. '</strong>')
-    else
-      table.insert(links, string.format(
-        '<a href="%s" hreflang="%s" lang="%s">%s</a>', href, other, other, other:upper()))
+    local href = up .. other .. "/" .. key .. ".html"
+    if contains(available, other) then
+      table.insert(alternates, string.format(
+        '<link rel="alternate" hreflang="%s" href="%s">', other, href))
     end
-    table.insert(alternates, string.format(
-      '<link rel="alternate" hreflang="%s" href="%s">', other, href))
+    if other == lang or contains(available, other) then
+      local current = other == lang and ' aria-current="page"' or ""
+      table.insert(links, string.format('<a href="%s" hreflang="%s" lang="%s"%s>%s</a>',
+        href, other, other, current, other:upper()))
+    end
   end
+  if #links < 2 then return doc end -- nothing to switch to
 
+  quarto.doc.add_html_dependency({
+    name = "rosetta",
+    version = "0.2.0",
+    scripts = { "rosetta.js" },
+    stylesheets = { "rosetta.css" },
+  })
   quarto.doc.include_text("in-header", table.concat(alternates, "\n"))
-  doc.blocks:insert(1, pandoc.RawBlock("html",
-    '<nav class="rosetta-switcher" aria-label="Language">' ..
-    table.concat(links, " · ") .. '</nav>'))
+  doc.blocks:insert(1, pandoc.RawBlock("html", string.format(
+    '<nav class="rosetta-switcher" data-style="%s" aria-label="Language">%s</nav>',
+    switcher_style(doc.meta), table.concat(links, " "))))
   return doc
 end
