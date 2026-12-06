@@ -12,25 +12,24 @@ local function contains(list, value)
   return false
 end
 
--- The site's languages, from `rosetta: languages:` in _quarto.yml.
--- Quarto rewrites a value that names an existing folder ("da") as a path
--- from the page ("../da"), so we keep only the last part.
-local function site_languages(meta)
-  if not meta.rosetta or not meta.rosetta.languages then return nil end
-  local list = {}
-  for _, lang in ipairs(meta.rosetta.languages) do
-    table.insert(list, pandoc.utils.stringify(lang):match("([^/]+)$"))
-  end
-  return list
+-- What rosetta.ts wrote to .quarto/rosetta.json:
+--   { languages = { "da", "en", "kl" }, switcher = "inline",
+--     pages = { ["sub/about"] = { "da", "en" } } }
+-- nil if the file is missing (a render that skipped rosetta.ts).
+local function read_status()
+  local file = io.open(quarto.project.directory .. "/.quarto/rosetta.json", "r")
+  if not file then return nil end
+  local text = file:read("a")
+  file:close()
+  return pandoc.json.decode(text, false)
 end
 
 -- `rosetta: switcher:` is dropdown (the default) or inline
-local function switcher_style(meta)
-  if not meta.rosetta.switcher then return "dropdown" end
-  local style = pandoc.utils.stringify(meta.rosetta.switcher)
-  if STYLES[style] then return style end
+local function switcher_style(value)
+  if value == nil then return "dropdown" end
+  if STYLES[value] then return value end
   quarto.log.warning("rosetta: switcher must be dropdown or inline, not '" ..
-    style .. "'. Using dropdown.")
+    tostring(value) .. "'. Using dropdown.")
   return "dropdown"
 end
 
@@ -42,28 +41,17 @@ local function project_path()
   return (input:sub(#root + 2):gsub("\\", "/"))
 end
 
--- The languages each page is fully translated into, as rosetta.ts wrote
--- them: { ["sub/about"] = { "da", "en" } }. nil if the file is missing.
-local function read_complete()
-  local file = io.open(quarto.project.directory .. "/.quarto/rosetta.json", "r")
-  if not file then return nil end
-  local text = file:read("a")
-  file:close()
-  return pandoc.json.decode(text, false)
-end
-
 function Pandoc(doc)
-  local languages = site_languages(doc.meta)
+  local status = read_status()
   local path = project_path()
-  if not languages or not path then return doc end
+  if not status or not path then return doc end
+  local languages = status.languages
 
   local lang, key = path:match("^([^/]+)/(.+)%.qmd$")
   if not lang or not contains(languages, lang) then return doc end
   doc.meta.lang = lang
 
-  -- Without the file (a render that skipped rosetta.ts), offer every language
-  local complete = read_complete()
-  local available = complete and (complete[key] or {}) or languages
+  local available = status.pages[key] or {}
 
   -- From da/sub/about.html, the other languages are at ../../en/sub/about.html
   local _, depth = key:gsub("/", "")
@@ -90,14 +78,14 @@ function Pandoc(doc)
   -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.3.0",
+    version = "0.4.0",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })
   local data = pandoc.json.encode({
     current = lang,
     languages = languages,
-    style = switcher_style(doc.meta),
+    style = switcher_style(status.switcher),
     links = links,
   })
   doc.blocks:insert(1, pandoc.RawBlock("html",
