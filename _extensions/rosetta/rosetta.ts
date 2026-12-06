@@ -1,22 +1,27 @@
 // rosetta: pre-render script, run by Quarto's Deno before any page renders.
 //
-// For every hand-written page in a language folder (da/about.qmd):
+// A page is the same path in each language folder (da/about.qmd,
+// en/about.qmd ...). For each page, when exactly one hand-written version can
+// be translated from (see lib/plan.ts):
 //   - its text goes into _translations/about.yml, for translators to fill in
-//   - a twin is written to every other language folder (en/about.qmd ...),
-//     with the translations swapped in where there are any
-//   - .quarto/rosetta.json records which languages each page is fully
-//     translated into, for the language switcher in rosetta.lua; twins that
-//     are not are left out of the site search
+//   - a twin is written to every language folder that has no hand-written
+//     version, with the translations swapped in where there are any
+// .quarto/rosetta.json then tells rosetta.lua the site's languages and which
+// languages each page is complete in, for the switcher; twins that are not
+// complete are left out of the site search.
 import { parse } from "stdlib/yaml";
 import { readLanguages } from "./lib/config.ts";
 import { pageStrings } from "./lib/extract.ts";
 import { listQmds, readIfExists, writeIfChanged } from "./lib/files.ts";
-import { languageOf, pageKey, storePath, twinPaths } from "./lib/paths.ts";
+import { splitPage } from "./lib/page.ts";
+import { languageOf, pageKey, storePath } from "./lib/paths.ts";
+import { type Kind, type PageFile, planPage } from "./lib/plan.ts";
 import { completeLanguages, syncStore } from "./lib/store.ts";
 import { isTwin, makeTwin } from "./lib/twin.ts";
 
 Deno.chdir(Deno.env.get("QUARTO_PROJECT_DIR") ?? Deno.cwd());
-const languages = readLanguages(parse(Deno.readTextFileSync("_quarto.yml")));
+const config = parse(Deno.readTextFileSync("_quarto.yml")) as any;
+const languages = readLanguages(config);
 
 if (languages.length === 0) {
   console.log("rosetta: no rosetta.languages in _quarto.yml, nothing to do");
@@ -28,24 +33,34 @@ const notices: string[] = [];
 const problems: string[] = [];
 const complete: Record<string, string[]> = {}; // "sub/about" -> ["da", "en"]
 
+function kindOf(text: string): Kind {
+  if (isTwin(text)) return "twin";
+  return splitPage(text).meta.rosetta === false ? "opted-out" : "source";
+}
+
+// Every file in a language folder, grouped by page: "about" -> [da, en ...]
+const pages = new Map<string, PageFile[]>();
+const texts = new Map<string, string>();
 for (const path of listQmds()) {
+  const lang = languageOf(path, languages);
+  if (lang === undefined) continue;
   const text = Deno.readTextFileSync(path);
-  const sourceLang = languageOf(path, languages);
-  if (isTwin(text) || sourceLang === undefined) continue;
+  texts.set(path, text);
+  const key = pageKey(path, languages);
+  pages.set(key, [...(pages.get(key) ?? []), { path, lang, kind: kindOf(text) }]);
+}
 
-  // A hand-written file where a twin should go: touch nothing for this page
-  const twins = twinPaths(path, languages);
-  const handWritten = twins.filter((twin) => {
-    const existing = readIfExists(twin);
-    return existing !== undefined && !isTwin(existing);
-  });
-  for (const twin of handWritten) {
-    problems.push(`${twin} is written by hand, so it can't be the twin of ${path}. Rename or delete one of them.`);
-  }
-  if (handWritten.length > 0) continue;
+for (const [key, files] of pages) {
+  const handWritten = files.filter((file) => file.kind !== "twin").map((file) => file.lang);
+  complete[key] = languages.filter((lang) => handWritten.includes(lang));
 
-  const store = storePath(path, languages);
-  const targets = twins.map((twin) => languageOf(twin, languages)!);
+  const plan = planPage(files, languages);
+  if (plan.action === "error") problems.push(plan.message);
+  if (plan.action !== "translate") continue;
+
+  const { source, targets } = plan;
+  const text = texts.get(source.path)!;
+  const store = storePath(source.path, languages);
   let entries;
   try {
     const synced = syncStore(readIfExists(store), pageStrings(text), targets);
@@ -56,21 +71,24 @@ for (const path of listQmds()) {
     continue;
   }
 
-  const done = [sourceLang, ...completeLanguages(entries, targets)];
-  complete[pageKey(path, languages)] = languages.filter((lang) => done.includes(lang));
+  const done = [...handWritten, ...completeLanguages(entries, targets)];
+  complete[key] = languages.filter((lang) => done.includes(lang));
 
-  twins.forEach((twin, i) => {
-    const lang = targets[i];
+  for (const lang of targets) {
+    const twin = `${lang}/${key}.qmd`;
     const translations = new Map(entries.map((entry) => [entry.source, String(entry[lang])]));
     const missing = entries.filter((entry) => String(entry[lang]).trim() === "").length;
     if (missing > 0) notices.push(`${twin}: ${missing} of ${entries.length} strings not translated yet`);
-    const twinText = makeTwin(text, path, store, lang,
+    const twinText = makeTwin(text, source.path, store, lang,
       (source) => translations.get(source) ?? "", missing === 0);
     if (writeIfChanged(twin, twinText)) written++;
-  });
+  }
 }
 
-writeIfChanged(".quarto/rosetta.json", JSON.stringify(complete, null, 2) + "\n");
+// For rosetta.lua. The languages and switcher style are in here too, because
+// a page with `rosetta: false` no longer sees the site's `rosetta:` settings.
+const status = { languages, switcher: config.rosetta.switcher, pages: complete };
+writeIfChanged(".quarto/rosetta.json", JSON.stringify(status, null, 2) + "\n");
 
 // The site's front page sends visitors to the first language
 const home = "index.qmd";
