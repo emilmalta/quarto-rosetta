@@ -67,6 +67,11 @@ rosetta:
 
 Without a navbar, the links sit at the top of each page.
 
+Each page also tells search engines where its other languages are, with
+`hreflang` links in the `<head>`. Set `website: site-url:` in `_quarto.yml`
+and they are full addresses, which is what search engines ask for; without
+it they are relative.
+
 Site search only finds pages in the reader's current language. Pages that
 are not fully translated yet are left out of search, as they are left out
 of the switcher.
@@ -100,7 +105,6 @@ in the YAML; keep it intact when translating.
 
 ## Roadmap
 
-- 0.4.0: absolute hreflang links (from `site-url`), 
 - Later: choosing the front-page language, table and image-caption text
 
 ## Development

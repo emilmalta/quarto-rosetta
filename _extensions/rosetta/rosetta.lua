@@ -14,6 +14,7 @@ end
 
 -- What rosetta.ts wrote to .quarto/rosetta.json:
 --   { languages = { "da", "en", "kl" }, switcher = "inline",
+--     siteUrl = "https://example.org", -- only when the site sets site-url
 --     pages = { ["sub/about"] = { "da", "en" } } }
 -- nil if the file is missing (a render that skipped rosetta.ts).
 local function read_status()
@@ -61,8 +62,11 @@ function Pandoc(doc)
   for _, other in ipairs(languages) do
     local href = up .. other .. "/" .. key .. ".html"
     if contains(available, other) then
+      -- Search engines want full addresses here: used when site-url is set
+      local address = status.siteUrl
+        and (status.siteUrl .. "/" .. other .. "/" .. key .. ".html") or href
       table.insert(alternates, string.format(
-        '<link rel="alternate" hreflang="%s" href="%s">', other, href))
+        '<link rel="alternate" hreflang="%s" href="%s">', other, address))
     end
     if other == lang or contains(available, other) then
       table.insert(links, { lang = other, href = href })
@@ -78,7 +82,7 @@ function Pandoc(doc)
   -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.4.0",
+    version = "0.4.1",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })
