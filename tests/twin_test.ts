@@ -21,4 +21,19 @@ check("an incomplete twin is left out of search",
   makeTwin(page, "da/index.qmd", "_translations/index.yml", "en", () => "", false)
     .includes("search: false"));
 
+const marked = makeTwin(page, "da/index.qmd", "_translations/index.yml", "en",
+  (source) => english.get(source) ?? "", false, "mark");
+check("mark: untranslated text is tagged with the language it is in",
+  marked.includes('[Hej verden.]{.rosetta-untranslated .rosetta-mark lang="da"}'));
+check("mark: translated text is not tagged", marked.includes("## About us {#om}"));
+check("source: the language is labelled, without the tag",
+  makeTwin(page, "da/index.qmd", "_translations/index.yml", "en", () => "", false, "source")
+    .includes('[Hej verden.]{.rosetta-untranslated lang="da"}'));
+check("hide: untranslated text is left as it is",
+  !makeTwin(page, "da/index.qmd", "_translations/index.yml", "en", () => "", false, "hide")
+    .includes("rosetta-untranslated"));
+check("a footnote line is never wrapped",
+  makeTwin("---\ntitle: Hej\n---\n\n[^1]: En note.\n", "da/index.qmd", "_translations/index.yml",
+    "en", () => "", false, "mark").includes("\n[^1]: En note."));
+
 finish();
