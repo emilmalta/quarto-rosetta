@@ -4,6 +4,10 @@ Write a Quarto page once, in one language. Get the same page in every other
 language of your site, with the text kept in one YAML file per page for
 translators to fill in.
 
+See it running: <https://emilmalta.github.io/quarto-rosetta>. The demo is
+written in Danish and English. Its Greenlandic is left untranslated on
+purpose, to show what an unfinished translation looks like.
+
 ## Install
 
 ```
@@ -92,6 +96,20 @@ attribute, so screen readers pronounce it in the right language. Titles,
 descriptions, captions and alt texts are shown in the source language
 without a tag.
 
+## A sidebar per language
+
+This needs nothing from rosetta. Give Quarto one sidebar per language
+folder, and each page shows the one it belongs to, with translated titles:
+
+```yaml
+website:
+  sidebar:
+    - id: da
+      contents: da
+    - id: en
+      contents: en
+```
+
 ## Search and search engines
 
 Each page also tells search engines where its other languages are, with
@@ -148,7 +166,9 @@ Quarto reads from the project root: `![](/images/chart.png)`.
 ## Development
 
 The demo site in `example/` uses the extension through a symlink
-(`example/_extensions -> ../_extensions`).
+(`example/_extensions -> ../_extensions`). It has one R chart, so rendering
+it needs R with the knitr and rmarkdown packages. Every push to `main`
+publishes it to GitHub Pages (`.github/workflows/publish.yml`).
 
 ```
 quarto run tests/all.ts          # unit tests

@@ -1,0 +1,32 @@
+# Managed by rosetta. Fill in the empty '' fields.
+# `source` is copied from the page: change the text there, not here.
+- source: Halvt oversat
+  en: Half translated
+  kl: ''
+- source: 'En side, hvor den engelske oversættelse med vilje ikke er færdig.'
+  en: A page where the English translation is unfinished on purpose.
+  kl: ''
+- source: Denne side er med vilje kun halvt oversat til engelsk.
+  en: 'This page is only half translated into English, on purpose.'
+  kl: ''
+- source: Dette afsnit mangler i den engelske oversættelse. På den engelske side står det derfor på dansk med et lille mærke.
+  en: ''
+  kl: ''
+- source: Tre måder at vise det på
+  en: Three ways to show it
+  kl: ''
+- source: 'Du vælger i `_quarto.yml`, hvad der skal ske med tekst, der ikke er oversat.'
+  en: In `_quarto.yml` you choose what happens to text that is not translated.
+  kl: ''
+- source: '`mark` viser den oprindelige tekst med et mærke. Det er standard.'
+  en: ''
+  kl: ''
+- source: '`source` viser den oprindelige tekst uden mærke.'
+  en: ''
+  kl: ''
+- source: '`hide` tilbyder først sproget, når hele siden er oversat.'
+  en: ''
+  kl: ''
+- source: 'En side, der ikke er oversat færdig, holdes ude af søgningen, indtil den er det.'
+  en: ''
+  kl: ''

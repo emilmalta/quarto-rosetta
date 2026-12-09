@@ -1,35 +1,35 @@
 # Managed by rosetta. Fill in the empty '' fields.
 # `source` is copied from the page: change the text there, not here.
-- source: Forside
-  en: Front page
+- source: Velkommen
+  en: Welcome
   kl: ''
-- source: En lille side på tre sprog.
-  en: A small page in three languages.
+- source: 'Et lille websted på dansk, engelsk og grønlandsk, lavet med Quarto og rosetta.'
+  en: 'A small website in Danish, English and Greenlandic, made with Quarto and rosetta.'
   kl: ''
-- source: Hej verden.
-  en: Hello world.
+- source: 'Dette websted findes på tre sprog, men hver side er kun skrevet én gang. Skift sprog i menuen øverst til højre.'
+  en: 'This website exists in three languages, but each page is written only once. Change language in the menu at the top right.'
+  kl: ''
+- source: Hvad du kan se her
+  en: What you can see here
+  kl: ''
+- source: '[Figurer](figurer.qmd): billedtekster og alternative tekster bliver oversat, også når figuren er tegnet i R.'
+  en: '[Figures](figurer.qmd): captions and alternative texts are translated, also when the figure is drawn in R.'
+  kl: ''
+- source: '[Halvt oversat](halvt.qmd): en side, hvor den engelske oversættelse ikke er færdig.'
+  en: '[Half translated](halvt.qmd): a page where the English translation is not finished.'
+  kl: ''
+- source: '[Om webstedet](about.qmd): en side, der er skrevet på engelsk og oversat til dansk.'
+  en: '[About this site](about.qmd): a page that is written in English and translated into Danish.'
   kl: ''
 - source: Sådan virker det
   en: How it works
   kl: ''
-- source: Siden er skrevet på dansk. Rosetta laver den samme side på engelsk og grønlandsk.
-  en: This page is written in Danish. Rosetta makes the same page in English and Greenlandic.
+- source: 'Denne side er skrevet på dansk i filen `da/index.qmd`. Rosetta laver den samme side i mapperne `en/` og `kl/` og samler teksten i `_translations/index.yml`, hvor en oversætter kan udfylde den.'
+  en: 'This page is written in Danish in the file `da/index.qmd`. Rosetta makes the same page in the folders `en/` and `kl/` and collects the text in `_translations/index.yml`, where a translator can fill it in.'
   kl: ''
-- source: Teksten ligger i `_translations/index.yml`.
-  en: The text lives in `_translations/index.yml`.
+- source: Om den grønlandske udgave
+  en: About the Greenlandic version
   kl: ''
-- source: En tom oversættelse viser den danske tekst.
-  en: An empty translation shows the Danish text.
-  kl: ''
-- source: 'Tre søjler, kun til eksemplet'
-  en: 'Three bars, just for the example'
-  kl: ''
-- source: 'Et søjlediagram med tre søjler, der bliver højere mod højre.'
-  en: A bar chart with three bars that get taller towards the right.
-  kl: ''
-- source: 'Tre søjler, tegnet i R'
-  en: 'Three bars, drawn in R'
-  kl: ''
-- source: Et søjlediagram tegnet i R med tre søjler.
-  en: A bar chart drawn in R with three bars.
+- source: 'Den grønlandske udgave er ikke oversat endnu. Derfor står teksten på dansk med et lille mærke, der viser sproget. Sådan ser en side ud, mens oversættelsen er på vej.'
+  en: 'The Greenlandic version is not translated yet. That is why its text is in Danish, with a small tag that shows the language. This is what a page looks like while the translation is on its way.'
   kl: ''

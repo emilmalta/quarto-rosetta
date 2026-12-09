@@ -1,0 +1,32 @@
+# Managed by rosetta. Fill in the empty '' fields.
+# `source` is copied from the page: change the text there, not here.
+- source: Figurer
+  en: Figures
+  kl: ''
+- source: Billedtekster og alternative tekster følger sidens sprog.
+  en: Captions and alternative texts follow the language of the page.
+  kl: ''
+- source: 'En figur har to tekster, som læseren møder: billedteksten under figuren og den alternative tekst, som en skærmlæser læser op. Rosetta oversætter begge.'
+  en: 'A figure has two texts that the reader meets: the caption under the figure and the alternative text that a screen reader reads aloud. Rosetta translates both.'
+  kl: ''
+- source: Et billede
+  en: An image
+  kl: ''
+- source: 'Tre søjler, kun til eksemplet'
+  en: 'Three bars, just for the example'
+  kl: ''
+- source: 'Et søjlediagram med tre søjler, der bliver højere mod højre.'
+  en: A bar chart with three bars that get taller towards the right.
+  kl: ''
+- source: En figur tegnet i R
+  en: A figure drawn in R
+  kl: ''
+- source: Koden er den samme på alle sprog. Kun billedteksten og den alternative tekst er oversat.
+  en: The code is the same in every language. Only the caption and the alternative text are translated.
+  kl: ''
+- source: 'Tre søjler, tegnet i R'
+  en: 'Three bars, drawn in R'
+  kl: ''
+- source: Et søjlediagram tegnet i R med tre søjler.
+  en: A bar chart drawn in R with three bars.
+  kl: ''

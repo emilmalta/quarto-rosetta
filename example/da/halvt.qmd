@@ -1,0 +1,20 @@
+---
+title: Halvt oversat
+description: En side, hvor den engelske oversættelse med vilje ikke er færdig.
+---
+
+Denne side er med vilje kun halvt oversat til engelsk.
+
+Dette afsnit mangler i den engelske oversættelse. På den engelske side står
+det derfor på dansk med et lille mærke.
+
+## Tre måder at vise det på {#valg}
+
+Du vælger i `_quarto.yml`, hvad der skal ske med tekst, der ikke er oversat.
+
+- `mark` viser den oprindelige tekst med et mærke. Det er standard.
+- `source` viser den oprindelige tekst uden mærke.
+- `hide` tilbyder først sproget, når hele siden er oversat.
+
+En side, der ikke er oversat færdig, holdes ude af søgningen, indtil den er
+det.

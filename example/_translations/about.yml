@@ -1,8 +1,14 @@
 # Managed by rosetta. Fill in the empty '' fields.
 # `source` is copied from the page: change the text there, not here.
-- source: About
-  da: ''
+- source: About this site
+  da: Om webstedet
   kl: ''
-- source: Written in English.
-  da: ''
+- source: 'Why this small site exists, and who made it.'
+  da: 'Hvorfor dette lille websted findes, og hvem der har lavet det.'
+  kl: ''
+- source: 'This page is written in English and translated into Danish. The other pages are written in Danish. No language is the original: you write each page in the language that suits you.'
+  da: 'Denne side er skrevet på engelsk og oversat til dansk. De andre sider er skrevet på dansk. Intet sprog er originalen: du skriver hver side på det sprog, der passer dig.'
+  kl: ''
+- source: 'The site is the demo for [quarto-rosetta](https://github.com/emilmalta/quarto-rosetta), a Quarto extension for websites in more than one language.'
+  da: 'Webstedet er demoen for [quarto-rosetta](https://github.com/emilmalta/quarto-rosetta), en Quarto-udvidelse til websteder på flere sprog.'
   kl: ''
