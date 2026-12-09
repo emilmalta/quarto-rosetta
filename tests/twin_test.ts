@@ -36,4 +36,21 @@ check("a footnote line is never wrapped",
   makeTwin("---\ntitle: Hej\n---\n\n[^1]: En note.\n", "da/index.qmd", "_translations/index.yml",
     "en", () => "", false, "mark").includes("\n[^1]: En note."));
 
+const figures = [
+  "---", "title: Hej", "---", "",
+  '![Befolkning](/fig.png){fig-alt="Et søjlediagram"}', "",
+  "```{r}", "#| fig-cap: Figurtekst", "plot(1)", "```", "",
+].join("\n");
+const figureWords = new Map([["Befolkning", "Population"], ["Et søjlediagram", 'A "bar" chart'],
+  ["Figurtekst", "Caption: with a colon"]]);
+const figureTwin = makeTwin(figures, "da/index.qmd", "_translations/index.yml", "en",
+  (source) => figureWords.get(source) ?? "", true, "mark");
+check("a figure's caption and alt text are translated in place",
+  figureTwin.includes(`![Population](/fig.png){fig-alt='A "bar" chart'}`));
+check("a code-cell caption is written as a quoted YAML value",
+  figureTwin.includes('#| fig-cap: "Caption: with a colon"'));
+check("an untranslated caption is never wrapped in a tag",
+  makeTwin(figures, "da/index.qmd", "_translations/index.yml", "en", () => "", false, "mark")
+    .includes('![Befolkning](/fig.png){fig-alt="Et søjlediagram"}'));
+
 finish();

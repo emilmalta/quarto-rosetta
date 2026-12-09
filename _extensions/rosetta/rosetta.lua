@@ -85,7 +85,7 @@ function Pandoc(doc)
   -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.5.0",
+    version = "0.5.1",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })
