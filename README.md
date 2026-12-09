@@ -88,8 +88,9 @@ missing:
   is translated into it.
 
 With `mark` and `source`, the untranslated text carries its own `lang`
-attribute, so screen readers pronounce it in the right language. Titles and
-descriptions are shown in the source language without a tag.
+attribute, so screen readers pronounce it in the right language. Titles,
+descriptions, captions and alt texts are shown in the source language
+without a tag.
 
 ## Search and search engines
 
@@ -123,15 +124,26 @@ links, whatever `untranslated` is set to.
 - **Commit the generated pages.** A language folder can hold both
   hand-written and generated pages, so it can't be ignored as a whole.
 
-## Not translated (yet)
+## What is translated
 
-Code, `:::` div lines, raw HTML, shortcodes, tables, images and math are
-left as they are. Inline markdown (links, `code`, *emphasis*) appears as-is
-in the YAML; keep it intact when translating.
+- The page's `title`, `subtitle` and `description`
+- Headings, paragraphs, list items and block quotes
+- Figures: the caption and the alt text of
+  `![caption](file.png){fig-alt="..."}`, and `fig-cap`, `fig-alt` and
+  `tbl-cap` on a code cell (`#| fig-cap: ...`) or a `:::` div
+- Callout titles written as `title="..."`
+
+Not translated (yet): code, raw HTML, shortcodes, table cells and math.
+Inline markdown (links, `code`, *emphasis*) appears as-is in the YAML; keep
+it intact when translating.
+
+A twin is in another folder than its source, so a relative path like
+`![](chart.png)` no longer finds the file. Start paths with `/`, which
+Quarto reads from the project root: `![](/images/chart.png)`.
 
 ## Roadmap
 
-- Later: choosing the front-page language, table and image-caption text
+- Later: choosing the front-page language, table cells, per-language code replacements
 
 ## Development
 

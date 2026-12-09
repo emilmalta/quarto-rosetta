@@ -14,6 +14,11 @@ This page is written in Danish. Rosetta makes the same page in English and Green
 - The text lives in `_translations/index.yml`.
 - An empty translation shows the Danish text.
 
-```r
-x <- 1  # kode bliver ikke oversat
+![Three bars, just for the example](/images/soejler.svg){fig-alt="A bar chart with three bars that get taller towards the right."}
+
+```{r}
+#| fig-cap: "Three bars, drawn in R"
+#| fig-alt: "A bar chart drawn in R with three bars."
+#| echo: false
+barplot(c(2, 3, 5), names.arg = c("A", "B", "C"))
 ```

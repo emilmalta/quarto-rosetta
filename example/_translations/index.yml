@@ -21,3 +21,15 @@
 - source: En tom oversættelse viser den danske tekst.
   en: An empty translation shows the Danish text.
   kl: ''
+- source: 'Tre søjler, kun til eksemplet'
+  en: 'Three bars, just for the example'
+  kl: ''
+- source: 'Et søjlediagram med tre søjler, der bliver højere mod højre.'
+  en: A bar chart with three bars that get taller towards the right.
+  kl: ''
+- source: 'Tre søjler, tegnet i R'
+  en: 'Three bars, drawn in R'
+  kl: ''
+- source: Et søjlediagram tegnet i R med tre søjler.
+  en: A bar chart drawn in R with three bars.
+  kl: ''
