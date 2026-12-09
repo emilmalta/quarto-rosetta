@@ -3,6 +3,7 @@ project:
 
 website:
   title: "Rosetta demo"
+  site-url: https://emilmalta.github.io/quarto-rosetta
   navbar:
     search: true
     right:

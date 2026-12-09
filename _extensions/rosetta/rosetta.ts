@@ -10,7 +10,7 @@
 // languages each page is complete in, for the switcher; twins that are not
 // complete are left out of the site search.
 import { parse } from "stdlib/yaml";
-import { readLanguages } from "./lib/config.ts";
+import { readLanguages, readSiteUrl } from "./lib/config.ts";
 import { pageStrings } from "./lib/extract.ts";
 import { listQmds, readIfExists, writeIfChanged } from "./lib/files.ts";
 import { splitPage } from "./lib/page.ts";
@@ -87,7 +87,13 @@ for (const [key, files] of pages) {
 
 // For rosetta.lua. The languages and switcher style are in here too, because
 // a page with `rosetta: false` no longer sees the site's `rosetta:` settings.
-const status = { languages, switcher: config.rosetta.switcher, pages: complete };
+// With a site-url, the hreflang links are written as full addresses.
+const status = {
+  languages,
+  switcher: config.rosetta.switcher,
+  siteUrl: readSiteUrl(config),
+  pages: complete,
+};
 writeIfChanged(".quarto/rosetta.json", JSON.stringify(status, null, 2) + "\n");
 
 // The site's front page sends visitors to the first language

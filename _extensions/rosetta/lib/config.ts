@@ -9,3 +9,11 @@ export function readLanguages(config: any): string[] {
   }
   return languages;
 }
+
+// The site's public address, from `website: site-url:` in _quarto.yml,
+// without a trailing slash. undefined when the site does not set one.
+export function readSiteUrl(config: any): string | undefined {
+  const url = config?.website?.["site-url"];
+  if (typeof url !== "string" || url.trim() === "") return undefined;
+  return url.trim().replace(/\/+$/, "");
+}
