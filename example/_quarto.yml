@@ -16,3 +16,6 @@ filters:
 rosetta:
   languages: [da, en, kl]
   switcher: dropdown # or inline
+  untranslated: mark # or source, hide
+  names:
+    kl: Kalaallisut
