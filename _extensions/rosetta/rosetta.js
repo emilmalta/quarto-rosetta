@@ -4,7 +4,8 @@
 //   - limits Quarto's site search to the page's language
 // Both come from the data rosetta.lua puts in <script id="rosetta-data">:
 //   { current: "da", languages: ["da", "en", "kl"], style: "dropdown",
-//     links: [{ lang: "da", href: "../da/index.html" }, ...] }
+//     links: [{ lang: "da", href: "../da/index.html" }, ...],
+//     names: { kl: "Kalaallisut" } }
 
 // undefined until the page (and so the data) has loaded
 const readData = () => {
@@ -40,10 +41,14 @@ window.addEventListener("DOMContentLoaded", () => {
   page = page ?? readData();
   if (!page || page.links.length < 2) return; // nothing to switch to
 
-  // A language's name for itself: "Dansk", "English", "Kalaallisut"
+  // A language's name for itself: "Dansk", "English". From `rosetta: names:`
+  // if the site gives one, else from the browser, which does not know every
+  // language (Kalaallisut, for one): then the code, "KL".
   const nameOf = (code) => {
+    if (page.names?.[code]) return page.names[code];
     try {
       const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
+      if (name.toLowerCase() === code.toLowerCase()) return code.toUpperCase();
       return name.charAt(0).toUpperCase() + name.slice(1);
     } catch {
       return code.toUpperCase();

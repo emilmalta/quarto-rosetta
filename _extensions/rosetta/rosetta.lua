@@ -15,7 +15,10 @@ end
 -- What rosetta.ts wrote to .quarto/rosetta.json:
 --   { languages = { "da", "en", "kl" }, switcher = "inline",
 --     siteUrl = "https://example.org", -- only when the site sets site-url
---     pages = { ["sub/about"] = { "da", "en" } } }
+--     names = { kl = "Kalaallisut" },  -- only when the site sets names
+--     pages = { ["sub/about"] = { complete = { "da", "en" },
+--                                 offered = { "da", "en", "kl" } } } }
+-- complete: fully translated, gets hreflang links. offered: in the switcher.
 -- nil if the file is missing (a render that skipped rosetta.ts).
 local function read_status()
   local file = io.open(quarto.project.directory .. "/.quarto/rosetta.json", "r")
@@ -52,7 +55,7 @@ function Pandoc(doc)
   if not lang or not contains(languages, lang) then return doc end
   doc.meta.lang = lang
 
-  local available = status.pages[key] or {}
+  local page = status.pages[key] or { complete = {}, offered = {} }
 
   -- From da/sub/about.html, the other languages are at ../../en/sub/about.html
   local _, depth = key:gsub("/", "")
@@ -61,14 +64,14 @@ function Pandoc(doc)
   local links, alternates = {}, {}
   for _, other in ipairs(languages) do
     local href = up .. other .. "/" .. key .. ".html"
-    if contains(available, other) then
+    if contains(page.complete, other) then
       -- Search engines want full addresses here: used when site-url is set
       local address = status.siteUrl
         and (status.siteUrl .. "/" .. other .. "/" .. key .. ".html") or href
       table.insert(alternates, string.format(
         '<link rel="alternate" hreflang="%s" href="%s">', other, address))
     end
-    if other == lang or contains(available, other) then
+    if other == lang or contains(page.offered, other) then
       table.insert(links, { lang = other, href = href })
     end
   end
@@ -82,7 +85,7 @@ function Pandoc(doc)
   -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.4.1",
+    version = "0.5.0",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })
@@ -91,6 +94,7 @@ function Pandoc(doc)
     languages = languages,
     style = switcher_style(status.switcher),
     links = links,
+    names = status.names,
   })
   doc.blocks:insert(1, pandoc.RawBlock("html",
     '<script type="application/json" id="rosetta-data">' .. data .. '</script>'))
