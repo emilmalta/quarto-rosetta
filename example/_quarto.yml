@@ -9,6 +9,13 @@ website:
     right:
       - icon: github
         href: https://github.com/emilmalta/quarto-rosetta
+  sidebar:
+    - id: da
+      contents: da
+    - id: en
+      contents: en
+    - id: kl
+      contents: kl
 
 filters:
   - rosetta

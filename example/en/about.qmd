@@ -1,5 +1,12 @@
 ---
-title: About
+title: About this site
+description: Why this small site exists, and who made it.
 ---
 
-Written in English.
+This page is written in English and translated into Danish. The other pages
+are written in Danish. No language is the original: you write each page in
+the language that suits you.
+
+The site is the demo for
+[quarto-rosetta](https://github.com/emilmalta/quarto-rosetta), a Quarto
+extension for websites in more than one language.

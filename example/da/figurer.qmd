@@ -1,0 +1,23 @@
+---
+title: Figurer
+description: Billedtekster og alternative tekster følger sidens sprog.
+---
+
+En figur har to tekster, som læseren møder: billedteksten under figuren og
+den alternative tekst, som en skærmlæser læser op. Rosetta oversætter begge.
+
+## Et billede {#billede}
+
+![Tre søjler, kun til eksemplet](/images/soejler.svg){fig-alt="Et søjlediagram med tre søjler, der bliver højere mod højre."}
+
+## En figur tegnet i R {#r}
+
+Koden er den samme på alle sprog. Kun billedteksten og den alternative
+tekst er oversat.
+
+```{r}
+#| fig-cap: "Tre søjler, tegnet i R"
+#| fig-alt: "Et søjlediagram tegnet i R med tre søjler."
+#| echo: false
+barplot(c(2, 3, 5), names.arg = c("A", "B", "C"))
+```

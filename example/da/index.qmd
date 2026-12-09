@@ -1,23 +1,25 @@
 ---
-title: Forside
-description: En lille side på tre sprog.
+title: Velkommen
+description: Et lille websted på dansk, engelsk og grønlandsk, lavet med Quarto og rosetta.
 ---
 
-Hej verden.
+Dette websted findes på tre sprog, men hver side er kun skrevet én gang.
+Skift sprog i menuen øverst til højre.
+
+## Hvad du kan se her {#indhold}
+
+- [Figurer](figurer.qmd): billedtekster og alternative tekster bliver oversat, også når figuren er tegnet i R.
+- [Halvt oversat](halvt.qmd): en side, hvor den engelske oversættelse ikke er færdig.
+- [Om webstedet](about.qmd): en side, der er skrevet på engelsk og oversat til dansk.
 
 ## Sådan virker det {#saadan}
 
-Siden er skrevet på dansk. Rosetta laver
-den samme side på engelsk og grønlandsk.
+Denne side er skrevet på dansk i filen `da/index.qmd`. Rosetta laver den
+samme side i mapperne `en/` og `kl/` og samler teksten i
+`_translations/index.yml`, hvor en oversætter kan udfylde den.
 
-- Teksten ligger i `_translations/index.yml`.
-- En tom oversættelse viser den danske tekst.
-
-![Tre søjler, kun til eksemplet](/images/soejler.svg){fig-alt="Et søjlediagram med tre søjler, der bliver højere mod højre."}
-
-```{r}
-#| fig-cap: "Tre søjler, tegnet i R"
-#| fig-alt: "Et søjlediagram tegnet i R med tre søjler."
-#| echo: false
-barplot(c(2, 3, 5), names.arg = c("A", "B", "C"))
-```
+::: {.callout-note title="Om den grønlandske udgave"}
+Den grønlandske udgave er ikke oversat endnu. Derfor står teksten på dansk
+med et lille mærke, der viser sproget. Sådan ser en side ud, mens
+oversættelsen er på vej.
+:::
