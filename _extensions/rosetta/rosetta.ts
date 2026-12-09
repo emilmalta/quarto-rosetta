@@ -6,11 +6,12 @@
 //   - its text goes into _translations/about.yml, for translators to fill in
 //   - a twin is written to every language folder that has no hand-written
 //     version, with the translations swapped in where there are any
-// .quarto/rosetta.json then tells rosetta.lua the site's languages and which
-// languages each page is complete in, for the switcher; twins that are not
-// complete are left out of the site search.
+// .quarto/rosetta.json then tells rosetta.lua the site's languages and, per
+// page, which languages it is complete in and which the switcher offers
+// (see `untranslated` in lib/config.ts). Twins that are not complete are
+// left out of the site search.
 import { parse } from "stdlib/yaml";
-import { readLanguages, readSiteUrl } from "./lib/config.ts";
+import { readLanguages, readNames, readSiteUrl, readUntranslated } from "./lib/config.ts";
 import { pageStrings } from "./lib/extract.ts";
 import { listQmds, readIfExists, writeIfChanged } from "./lib/files.ts";
 import { splitPage } from "./lib/page.ts";
@@ -22,6 +23,8 @@ import { isTwin, makeTwin } from "./lib/twin.ts";
 Deno.chdir(Deno.env.get("QUARTO_PROJECT_DIR") ?? Deno.cwd());
 const config = parse(Deno.readTextFileSync("_quarto.yml")) as any;
 const languages = readLanguages(config);
+const untranslated = readUntranslated(config);
+const names = readNames(config);
 
 if (languages.length === 0) {
   console.log("rosetta: no rosetta.languages in _quarto.yml, nothing to do");
@@ -31,7 +34,9 @@ if (languages.length === 0) {
 let written = 0;
 const notices: string[] = [];
 const problems: string[] = [];
-const complete: Record<string, string[]> = {}; // "sub/about" -> ["da", "en"]
+// Per page ("sub/about"): the languages it is `complete` in (those get
+// hreflang links) and the ones the switcher `offered`s
+const status: Record<string, { complete: string[]; offered: string[] }> = {};
 
 function kindOf(text: string): Kind {
   if (isTwin(text)) return "twin";
@@ -52,7 +57,8 @@ for (const path of listQmds()) {
 
 for (const [key, files] of pages) {
   const handWritten = files.filter((file) => file.kind !== "twin").map((file) => file.lang);
-  complete[key] = languages.filter((lang) => handWritten.includes(lang));
+  const own = languages.filter((lang) => handWritten.includes(lang));
+  status[key] = { complete: own, offered: own };
 
   const plan = planPage(files, languages);
   if (plan.action === "error") problems.push(plan.message);
@@ -72,7 +78,8 @@ for (const [key, files] of pages) {
   }
 
   const done = [...handWritten, ...completeLanguages(entries, targets)];
-  complete[key] = languages.filter((lang) => done.includes(lang));
+  const complete = languages.filter((lang) => done.includes(lang));
+  status[key] = { complete, offered: untranslated === "hide" ? complete : languages };
 
   for (const lang of targets) {
     const twin = `${lang}/${key}.qmd`;
@@ -80,7 +87,7 @@ for (const [key, files] of pages) {
     const missing = entries.filter((entry) => String(entry[lang]).trim() === "").length;
     if (missing > 0) notices.push(`${twin}: ${missing} of ${entries.length} strings not translated yet`);
     const twinText = makeTwin(text, source.path, store, lang,
-      (source) => translations.get(source) ?? "", missing === 0);
+      (source) => translations.get(source) ?? "", missing === 0, untranslated);
     if (writeIfChanged(twin, twinText)) written++;
   }
 }
@@ -88,13 +95,14 @@ for (const [key, files] of pages) {
 // For rosetta.lua. The languages and switcher style are in here too, because
 // a page with `rosetta: false` no longer sees the site's `rosetta:` settings.
 // With a site-url, the hreflang links are written as full addresses.
-const status = {
+const forFilter = {
   languages,
   switcher: config.rosetta.switcher,
   siteUrl: readSiteUrl(config),
-  pages: complete,
+  names,
+  pages: status,
 };
-writeIfChanged(".quarto/rosetta.json", JSON.stringify(status, null, 2) + "\n");
+writeIfChanged(".quarto/rosetta.json", JSON.stringify(forFilter, null, 2) + "\n");
 
 // The site's front page sends visitors to the first language
 const home = "index.qmd";

@@ -50,12 +50,10 @@ heading, paragraph and list item:
 Fill in the empty fields and render again. An empty field shows the source
 text, so every page always renders; the render log counts what is missing.
 
-## Language switcher and search
+## Language switcher
 
 Every page gets the `lang` of its folder and a language switcher in the
-navbar, linking to the same page in the other languages. A language is only
-offered once every string of the page is translated into it, so readers
-never land on a half-translated page.
+navbar, linking to the same page in the other languages.
 
 The switcher is a dropdown by default. For a row of language codes instead:
 
@@ -67,14 +65,42 @@ rosetta:
 
 Without a navbar, the links sit at the top of each page.
 
+The switcher shows each language under its own name ("Dansk", "English"),
+which it gets from the browser. Browsers don't know every language; give a
+name yourself where one shows up as a bare code:
+
+```yaml
+rosetta:
+  names:
+    kl: Kalaallisut
+```
+
+## Pages that are not fully translated
+
+`rosetta: untranslated:` says what readers get where a translation is
+missing:
+
+- `mark` (the default): the switcher offers the language anyway. Text that
+  is not translated yet is shown in the language it was written in, with a
+  small tag giving that language's code, like `DA`.
+- `source`: the same, without the tag.
+- `hide`: the switcher only offers a language once every string of the page
+  is translated into it.
+
+With `mark` and `source`, the untranslated text carries its own `lang`
+attribute, so screen readers pronounce it in the right language. Titles and
+descriptions are shown in the source language without a tag.
+
+## Search and search engines
+
 Each page also tells search engines where its other languages are, with
 `hreflang` links in the `<head>`. Set `website: site-url:` in `_quarto.yml`
 and they are full addresses, which is what search engines ask for; without
 it they are relative.
 
 Site search only finds pages in the reader's current language. Pages that
-are not fully translated yet are left out of search, as they are left out
-of the switcher.
+are not fully translated yet are left out of search and get no `hreflang`
+links, whatever `untranslated` is set to.
 
 ## Rules
 

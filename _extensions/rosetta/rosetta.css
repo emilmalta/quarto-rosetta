@@ -1,4 +1,4 @@
-/* rosetta: the language switcher */
+/* rosetta: the language switcher, and the tag on untranslated text */
 
 /* A row of links at the top of the page, on a site without a navbar */
 nav.rosetta-switcher {
@@ -24,4 +24,21 @@ nav.rosetta-switcher a[aria-current] {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.3em;
+}
+
+/* Text a twin shows in its original language (untranslated: mark): a small
+   tag with that language's code, taken from the lang attribute */
+.rosetta-mark::after {
+  content: attr(lang);
+  margin-left: 0.4em;
+  padding: 0.05em 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  font-size: 0.65em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  opacity: 0.6;
+  white-space: nowrap;
 }

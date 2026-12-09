@@ -1,6 +1,6 @@
 title: Rosetta
 author: Emil Malta
-version: 0.4.1
+version: 0.5.0
 quarto-required: ">=1.6.0"
 contributes:
   metadata:

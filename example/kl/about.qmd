@@ -5,4 +5,4 @@ lang: kl
 search: false
 ---
 
-Written in English.
+[Written in English.]{.rosetta-untranslated .rosetta-mark lang="en"}

@@ -1,4 +1,5 @@
 // A twin: a source page with its text swapped for one language.
+import type { Untranslated } from "./config.ts";
 import { bodyUnits, FIELDS } from "./extract.ts";
 import { joinPage, splitPage } from "./page.ts";
 
@@ -9,10 +10,31 @@ export function isTwin(text: string): boolean {
   return text.startsWith(`---\n${MARK} `);
 }
 
+// Text that can sit inside a markdown span, [text]{...}, without breaking:
+// not a footnote or caption line, not a task-list box, brackets in pairs.
+function wrappable(text: string): boolean {
+  if (/^(\[\^|:|\[[ xX]\])/.test(text) || text.includes("{{<")) return false;
+  let depth = 0;
+  for (const char of text) {
+    if (char === "[") depth++;
+    if (char === "]" && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+// Untranslated text, labelled with the language it is really in, so a screen
+// reader pronounces it right. rosetta.css draws the tag for .rosetta-mark.
+function inSourceLanguage(text: string, sourceLang: string, untranslated: Untranslated): string {
+  if (untranslated === "hide" || !wrappable(text)) return text;
+  const mark = untranslated === "mark" ? " .rosetta-mark" : "";
+  return `[${text}]{.rosetta-untranslated${mark} lang="${sourceLang}"}`;
+}
+
 // The twin of a source page in `lang`. `translate` gives the translation of
 // a string, or "" when there is none yet: the source text then stays, so a
-// twin always renders. A twin that is not `complete` is left out of the
-// site search, the way the switcher leaves it out.
+// twin always renders. With `untranslated` source or mark, that text is
+// labelled with its own language (body text only: a title stays plain).
+// A twin that is not `complete` is left out of the site search.
 export function makeTwin(
   text: string,
   sourcePath: string,
@@ -20,7 +42,9 @@ export function makeTwin(
   lang: string,
   translate: (source: string) => string,
   complete = true,
+  untranslated: Untranslated = "hide",
 ): string {
+  const sourceLang = sourcePath.split("/")[0];
   const { meta, body } = splitPage(text);
   const tidy = (source: string) => translate(source).replace(/\s+/g, " ").trim();
 
@@ -34,9 +58,9 @@ export function makeTwin(
   // Last piece first, so a replacement never moves a piece still to come
   const lines = [...body];
   for (const unit of bodyUnits(body).toReversed()) {
-    const translation = tidy(unit.text);
-    if (translation) {
-      lines.splice(unit.start, unit.end - unit.start + 1, unit.prefix + translation + unit.suffix);
+    const shown = tidy(unit.text) || inSourceLanguage(unit.text, sourceLang, untranslated);
+    if (shown !== unit.text) {
+      lines.splice(unit.start, unit.end - unit.start + 1, unit.prefix + shown + unit.suffix);
     }
   }
 

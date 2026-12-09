@@ -6,15 +6,14 @@ lang: kl
 search: false
 ---
 
-Hej verden.
+[Hej verden.]{.rosetta-untranslated .rosetta-mark lang="da"}
 
-## Sådan virker det {#saadan}
+## [Sådan virker det]{.rosetta-untranslated .rosetta-mark lang="da"} {#saadan}
 
-Siden er skrevet på dansk. Rosetta laver
-den samme side på engelsk og grønlandsk.
+[Siden er skrevet på dansk. Rosetta laver den samme side på engelsk og grønlandsk.]{.rosetta-untranslated .rosetta-mark lang="da"}
 
-- Teksten ligger i `_translations/index.yml`.
-- En tom oversættelse viser den danske tekst.
+- [Teksten ligger i `_translations/index.yml`.]{.rosetta-untranslated .rosetta-mark lang="da"}
+- [En tom oversættelse viser den danske tekst.]{.rosetta-untranslated .rosetta-mark lang="da"}
 
 ```r
 x <- 1  # kode bliver ikke oversat
