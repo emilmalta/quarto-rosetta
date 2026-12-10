@@ -45,6 +45,27 @@ local function project_path()
   return (input:sub(#root + 2):gsub("\\", "/"))
 end
 
+-- A twin lists its untranslated title, subtitle and description in
+--   rosetta-untranslated: { lang: da, fields: [title], mark: true }
+-- Here they are wrapped in a span with that language, the same way
+-- rosetta.ts wraps running text. Only the page shows the span: the browser
+-- tab, the sidebar and the search index get the plain text.
+local function label_untranslated(meta)
+  local note = meta["rosetta-untranslated"]
+  meta["rosetta-untranslated"] = nil
+  if type(note) ~= "table" or not note.lang or not note.fields then return end
+  local classes = { "rosetta-untranslated" }
+  if note.mark then table.insert(classes, "rosetta-mark") end
+  local attr = pandoc.Attr("", classes, { lang = pandoc.utils.stringify(note.lang) })
+  for _, field in ipairs(note.fields) do
+    local name = pandoc.utils.stringify(field)
+    local value = meta[name]
+    if pandoc.utils.type(value) == "Inlines" then
+      meta[name] = pandoc.Inlines({ pandoc.Span(value, attr) })
+    end
+  end
+end
+
 function Pandoc(doc)
   local status = read_status()
   local path = project_path()
@@ -54,6 +75,8 @@ function Pandoc(doc)
   local lang, key = path:match("^([^/]+)/(.+)%.qmd$")
   if not lang or not contains(languages, lang) then return doc end
   doc.meta.lang = lang
+
+  label_untranslated(doc.meta)
 
   local page = status.pages[key] or { complete = {}, offered = {} }
 
@@ -85,7 +108,7 @@ function Pandoc(doc)
   -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.5.1",
+    version = "0.5.2",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })

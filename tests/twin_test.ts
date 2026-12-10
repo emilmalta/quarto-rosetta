@@ -54,3 +54,17 @@ check("an untranslated caption is never wrapped in a tag",
     .includes('![Befolkning](/fig.png){fig-alt="Et søjlediagram"}'));
 
 finish();
+
+// Titles: noted in the frontmatter for rosetta.lua, never wrapped
+const titled = "---\ntitle: Om os\ndescription: En side\n---\n\nHej verden.\n";
+const noteFor = (mode: "hide" | "source" | "mark", words: Record<string, string> = {}) =>
+  makeTwin(titled, "da/om.qmd", "_translations/om.yml", "en", (source) => words[source] ?? "", false, mode);
+check("mark: an untranslated title is noted with its language, not wrapped",
+  noteFor("mark").includes("title: Om os\n") &&
+    /rosetta-untranslated:\n  lang: da\n  fields:\n    - title\n    - description\n  mark: true/.test(noteFor("mark")));
+check("source: the note says not to draw a tag", noteFor("source").includes("  mark: false"));
+check("hide: no note is written", !noteFor("hide").includes("rosetta-untranslated"));
+check("a translated title is left out of the note",
+  /fields:\n    - description\n/.test(noteFor("mark", { "Om os": "About us" })));
+check("no note when title and description are translated",
+  !noteFor("mark", { "Om os": "About us", "En side": "A page" }).includes("rosetta-untranslated:"));
