@@ -47,8 +47,9 @@ function written(translation: string, unit: Unit, line: string): string {
 // The twin of a source page in `lang`. `translate` gives the translation of
 // a string, or "" when there is none yet: the source text then stays, so a
 // twin always renders. With `untranslated` source or mark, that text is
-// labelled with its own language (running text only: a title, a caption or
-// an alt text stays plain).
+// labelled with its own language. Running text is labelled here; a title,
+// subtitle or description is noted in `rosetta-untranslated` for rosetta.lua
+// to label; a caption or an alt text stays plain.
 // A twin that is not `complete` is left out of the site search.
 export function makeTwin(
   text: string,
@@ -65,9 +66,22 @@ export function makeTwin(
 
   const twinMeta: Record<string, unknown> = { ...meta, lang };
   if (!complete) twinMeta.search = false;
+  const plain: string[] = []; // fields still in the source language
   for (const field of FIELDS) {
     const value = meta[field];
-    if (typeof value === "string" && tidy(value)) twinMeta[field] = tidy(value);
+    if (typeof value !== "string") continue;
+    if (tidy(value)) twinMeta[field] = tidy(value);
+    else plain.push(field);
+  }
+  // A span written into a title would leak into the browser tab and the
+  // sidebar. So the twin only notes which fields are untranslated, and
+  // rosetta.lua labels them where they are shown on the page itself.
+  if (plain.length > 0 && untranslated !== "hide") {
+    twinMeta["rosetta-untranslated"] = {
+      lang: sourceLang,
+      fields: plain,
+      mark: untranslated === "mark",
+    };
   }
 
   // Last piece first, so a replacement never moves a piece still to come

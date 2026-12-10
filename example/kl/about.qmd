@@ -4,6 +4,12 @@ title: About this site
 description: 'Why this small site exists, and who made it.'
 lang: kl
 search: false
+rosetta-untranslated:
+  lang: en
+  fields:
+    - title
+    - description
+  mark: true
 ---
 
 [This page is written in English and translated into Danish. The other pages are written in Danish. No language is the original: you write each page in the language that suits you.]{.rosetta-untranslated .rosetta-mark lang="en"}

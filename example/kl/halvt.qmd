@@ -4,6 +4,12 @@ title: Halvt oversat
 description: 'En side, hvor den engelske oversættelse med vilje ikke er færdig.'
 lang: kl
 search: false
+rosetta-untranslated:
+  lang: da
+  fields:
+    - title
+    - description
+  mark: true
 ---
 
 [Denne side er med vilje kun halvt oversat til engelsk.]{.rosetta-untranslated .rosetta-mark lang="da"}
