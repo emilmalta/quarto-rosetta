@@ -92,9 +92,11 @@ missing:
   is translated into it.
 
 With `mark` and `source`, the untranslated text carries its own `lang`
-attribute, so screen readers pronounce it in the right language. Titles,
-descriptions, captions and alt texts are shown in the source language
-without a tag.
+attribute, so screen readers pronounce it in the right language. The page's
+title, subtitle and description are labelled the same way where they are
+shown on the page, and stay plain text in the browser tab, the sidebar and
+the search. Captions and alt texts are shown in the source language without
+a tag.
 
 ## A sidebar per language
 

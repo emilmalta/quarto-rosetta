@@ -4,6 +4,12 @@ title: Velkommen
 description: 'Et lille websted på dansk, engelsk og grønlandsk, lavet med Quarto og rosetta.'
 lang: kl
 search: false
+rosetta-untranslated:
+  lang: da
+  fields:
+    - title
+    - description
+  mark: true
 ---
 
 [Dette websted findes på tre sprog, men hver side er kun skrevet én gang. Skift sprog i menuen øverst til højre.]{.rosetta-untranslated .rosetta-mark lang="da"}
