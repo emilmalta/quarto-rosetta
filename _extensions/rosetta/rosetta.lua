@@ -12,6 +12,13 @@ local function contains(list, value)
   return false
 end
 
+-- The project directory. quarto.project.directory can be nil (seen in
+-- `quarto preview <file>`), so fall back to the environment. nil outside a
+-- project.
+local function project_root()
+  return quarto.project.directory or os.getenv("QUARTO_PROJECT_DIR")
+end
+
 -- What rosetta.ts wrote to .quarto/rosetta.json:
 --   { languages = { "da", "en", "kl" }, switcher = "inline",
 --     siteUrl = "https://example.org", -- only when the site sets site-url
@@ -21,7 +28,9 @@ end
 -- complete: fully translated, gets hreflang links. offered: in the switcher.
 -- nil if the file is missing (a render that skipped rosetta.ts).
 local function read_status()
-  local file = io.open(quarto.project.directory .. "/.quarto/rosetta.json", "r")
+  local root = project_root()
+  if not root then return nil end
+  local file = io.open(root .. "/.quarto/rosetta.json", "r")
   if not file then return nil end
   local text = file:read("a")
   file:close()
@@ -40,7 +49,7 @@ end
 -- The page's path relative to the project, like "da/sub/about.qmd"
 local function project_path()
   local input = quarto.doc.input_file
-  local root = quarto.project.directory
+  local root = project_root()
   if not input or not root or input:sub(1, #root) ~= root then return nil end
   return (input:sub(#root + 2):gsub("\\", "/"))
 end
@@ -108,7 +117,7 @@ function Pandoc(doc)
   -- it, even one with nothing to switch to, for the search.
   quarto.doc.add_html_dependency({
     name = "rosetta",
-    version = "0.5.2",
+    version = "0.5.3",
     scripts = { "rosetta.js" },
     stylesheets = { "rosetta.css" },
   })
